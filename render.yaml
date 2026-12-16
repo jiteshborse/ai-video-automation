@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: ai-shorts-studio
+    runtime: docker
+    plan: standard
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: STUDIO_STORAGE_ROOT
+        value: /var/data
+      - key: YOUTUBE_DEFAULT_PRIVACY
+        value: private
+      - key: VISION_PROVIDER
+        value: heuristic
+      - key: ENABLE_OLLAMA
+        value: "false"
+    # Attach a Persistent Disk under Render Dashboard -> Disks mounted at /var/data
+    # (Requires a paid Render plan; omit or remove STUDIO_STORAGE_ROOT on Starter/Free)

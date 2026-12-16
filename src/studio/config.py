@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT_DIR / ".env", override=False)
+STORAGE_ROOT = Path(os.getenv("STUDIO_STORAGE_ROOT", str(ROOT_DIR)))
 
 CATEGORIES: tuple[str, ...] = (
     "Strange History",
@@ -28,18 +29,18 @@ class StudioConfig:
     assets_dir: Path = ROOT_DIR / "assets"
     music_dir: Path = ROOT_DIR / "assets" / "music"
     sfx_dir: Path = ROOT_DIR / "assets" / "sfx"
-    data_dir: Path = ROOT_DIR / "data"
-    history_db: Path = ROOT_DIR / "data" / "content_history.db"
-    models_dir: Path = ROOT_DIR / "models"
-    kokoro_dir: Path = ROOT_DIR / "models" / "kokoro"
-    whisper_dir: Path = ROOT_DIR / "models" / "whisper"
+    data_dir: Path = STORAGE_ROOT / "data"
+    history_db: Path = STORAGE_ROOT / "data" / "content_history.db"
+    models_dir: Path = STORAGE_ROOT / "models"
+    kokoro_dir: Path = STORAGE_ROOT / "models" / "kokoro"
+    whisper_dir: Path = STORAGE_ROOT / "models" / "whisper"
     web_scenes_dir: Path = ROOT_DIR / "web_scenes"
     web_cinematic_dir: Path = ROOT_DIR / "web_cinematic"
     reference_clips_dir: Path = Path(os.getenv("REFERENCE_CLIPS_DIR", r"D:\reference clips"))
     reference_analysis_dir: Path = ROOT_DIR / "reference_analysis"
-    output_dir: Path = ROOT_DIR / "output"
-    credentials_dir: Path = ROOT_DIR / "credentials"
-    logs_dir: Path = ROOT_DIR / "logs"
+    output_dir: Path = STORAGE_ROOT / "output"
+    credentials_dir: Path = STORAGE_ROOT / "credentials"
+    logs_dir: Path = STORAGE_ROOT / "logs"
 
     # Optional Vision & Blender overrides (all optional; heuristic + Three.js WebGL2 are default)
     vision_provider: str = os.getenv("VISION_PROVIDER", "heuristic")
@@ -102,6 +103,10 @@ class StudioConfig:
         for channel, path in candidates:
             if path.exists():
                 return channel, str(path)
+        for bin_name in ("google-chrome", "chromium", "chromium-browser"):
+            found = shutil.which(bin_name)
+            if found:
+                return None, found
         return None, None
 
     def ensure_dirs(self) -> None:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -508,8 +509,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_auth.set_defaults(func=cmd_auth_youtube)
 
     p_dash = sub.add_parser("dashboard", help="Launch local central automation dashboard web UI")
-    p_dash.add_argument("--host", default="127.0.0.1")
-    p_dash.add_argument("--port", type=int, default=8765)
+    p_dash.add_argument("--host", default=os.getenv("HOST", "127.0.0.1"))
+    p_dash.add_argument("--port", type=int, default=int(os.getenv("PORT", "8765")))
     p_dash.set_defaults(func=cmd_dashboard)
 
     p_auto = sub.add_parser("automation", help="Pause, resume, inspect status, queue, or logs")

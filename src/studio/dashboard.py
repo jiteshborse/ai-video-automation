@@ -1002,7 +1002,9 @@ def make_handler(controller: DashboardController):
         def do_GET(self) -> None:  # noqa: N802
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
-            if path == "/api/overview":
+            if path == "/healthz":
+                self._send_json({"status": "ok"})
+            elif path == "/api/overview":
                 self._send_json(controller.overview())
             elif path.startswith("/media/"):
                 parts = path.strip("/").split("/")
