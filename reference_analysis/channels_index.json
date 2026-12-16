@@ -1,0 +1,52 @@
+{
+  "engineered-within": {
+    "channel_name": "Engineered Within",
+    "channel_slug": "engineered-within",
+    "clip_count": 2,
+    "frame_count": 8,
+    "style_bible_json": "D:\\AI-Shorts-Studio\\reference_analysis\\engineered-within\\style_bible.json",
+    "style_bible_md": "D:\\AI-Shorts-Studio\\reference_analysis\\engineered-within\\style_bible.md",
+    "character_style": "voxel_pixel",
+    "archetype": "voxel_mechanical_explainer"
+  },
+  "pixelate-past": {
+    "channel_name": "pixelate past",
+    "channel_slug": "pixelate-past",
+    "clip_count": 2,
+    "frame_count": 8,
+    "style_bible_json": "D:\\AI-Shorts-Studio\\reference_analysis\\pixelate-past\\style_bible.json",
+    "style_bible_md": "D:\\AI-Shorts-Studio\\reference_analysis\\pixelate-past\\style_bible.md",
+    "character_style": "voxel_pixel",
+    "archetype": "voxel_historical_story"
+  },
+  "ricks-clips": {
+    "channel_name": "Ricks Clips",
+    "channel_slug": "ricks-clips",
+    "clip_count": 3,
+    "frame_count": 12,
+    "style_bible_json": "D:\\AI-Shorts-Studio\\reference_analysis\\ricks-clips\\style_bible.json",
+    "style_bible_md": "D:\\AI-Shorts-Studio\\reference_analysis\\ricks-clips\\style_bible.md",
+    "character_style": "stickman_3d",
+    "archetype": "3d_environment_2d_stickman"
+  },
+  "zack-d-films": {
+    "channel_name": "Zack D. Films",
+    "channel_slug": "zack-d-films",
+    "clip_count": 3,
+    "frame_count": 12,
+    "style_bible_json": "D:\\AI-Shorts-Studio\\reference_analysis\\zack-d-films\\style_bible.json",
+    "style_bible_md": "D:\\AI-Shorts-Studio\\reference_analysis\\zack-d-films\\style_bible.md",
+    "character_style": "cinematic_stylized",
+    "archetype": "3d_medical_physics_explainer"
+  },
+  "zelva": {
+    "channel_name": "Zelva",
+    "channel_slug": "zelva",
+    "clip_count": 3,
+    "frame_count": 12,
+    "style_bible_json": "D:\\AI-Shorts-Studio\\reference_analysis\\zelva\\style_bible.json",
+    "style_bible_md": "D:\\AI-Shorts-Studio\\reference_analysis\\zelva\\style_bible.md",
+    "character_style": "cinematic_stylized",
+    "archetype": "cinematic_2d_3d_hybrid"
+  }
+}

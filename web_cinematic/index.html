@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Shorts Studio — Cinematic 3D Engine</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #05070d;
+      font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
+    }
+    #stage-wrap {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #gl-canvas, #caption-overlay, #transition-scrim {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #caption-overlay { pointer-events: none; z-index: 2; }
+    #transition-scrim {
+      pointer-events: none;
+      z-index: 3;
+      background: #000000;
+      opacity: 0;
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./node_modules/three/build/three.module.js",
+      "three/addons/": "./node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="gl-canvas"></canvas>
+    <canvas id="caption-overlay"></canvas>
+    <div id="transition-scrim"></div>
+  </div>
+  <script type="module" src="./engine.js"></script>
+</body>
+</html>

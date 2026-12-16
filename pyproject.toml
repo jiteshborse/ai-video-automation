@@ -1,0 +1,23 @@
+[project]
+name = "ai-shorts-studio"
+version = "0.1.0"
+description = "Local, zero-paid-API faceless YouTube Shorts and Instagram Reels production studio"
+requires-python = ">=3.11"
+dependencies = [
+    "kokoro-onnx>=0.4.0",
+    "soundfile>=0.12.1",
+    "faster-whisper>=1.1.0",
+    "playwright>=1.49.0",
+    "pydantic>=2.10.0",
+    "scipy>=1.14.0",
+    "pillow>=11.0.0",
+    "python-dotenv>=1.0.1",
+    "rich>=13.9.0",
+    "requests>=2.32.0",
+    "tzdata>=2024.2",
+    "google-auth-oauthlib>=1.2.1",
+    "google-api-python-client>=2.150.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3.0"]

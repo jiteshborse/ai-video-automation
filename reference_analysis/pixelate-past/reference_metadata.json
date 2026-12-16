@@ -1,0 +1,24 @@
+[
+  {
+    "file_name": "videoplayback.mp4",
+    "file_path": "D:\\reference clips\\pixelate past\\videoplayback.mp4",
+    "size_bytes": 10454705,
+    "duration_s": 140.352,
+    "width": 360,
+    "height": 640,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "audio_codec": "aac"
+  },
+  {
+    "file_name": "winning-a-1-in-250000000-race-to-be-born-shorts-1280-ytshorts.savetube.me.mp4",
+    "file_path": "D:\\reference clips\\pixelate past\\winning-a-1-in-250000000-race-to-be-born-shorts-1280-ytshorts.savetube.me.mp4",
+    "size_bytes": 4793988,
+    "duration_s": 36.13,
+    "width": 720,
+    "height": 1280,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "audio_codec": "aac"
+  }
+]

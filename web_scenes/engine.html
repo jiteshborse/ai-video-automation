@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Shorts Studio Renderer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #060B18;
+    }
+    canvas {
+      display: block;
+      width: 1080px;
+      height: 1920px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1080" height="1920"></canvas>
+  <script src="./camera.js"></script>
+  <script src="./captions.js"></script>
+  <script src="./assets.js"></script>
+  <script src="./styles.js"></script>
+  <script src="./scenes.js"></script>
+  <script>
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    let SHOW_PAYLOAD = null;
+
+    window.initShow = (payload) => {
+      SHOW_PAYLOAD = payload;
+      window.renderAtTime(0);
+      return true;
+    };
+
+    window.renderAtTime = (t) => {
+      if (!SHOW_PAYLOAD) return false;
+      window.SceneRenderer.drawScene(ctx, SHOW_PAYLOAD, t, 1080, 1920);
+      return true;
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "channel_name": "Engineered Within",
+  "channel_slug": "engineered-within",
+  "generated_at": "2026-12-14T09:47:50.832225+00:00",
+  "source_clip_count": 2,
+  "archetype": "voxel_mechanical_explainer",
+  "character_style": "voxel_pixel",
+  "camera_style": "Isometric 3/4 orbits, mechanical cross-section zooms, steady pan sweeps",
+  "lighting_style": "Crisp specular studio key, warm industrial accents, clean soft shadows",
+  "lighting_mood": "balanced_cinematic_contrast",
+  "pacing": "Methodical 2.0-3.0s step-by-step mechanical reveal",
+  "target_aspect": "9:16",
+  "palette": {
+    "primary_bg": "#101030",
+    "secondary_bg": "#301030",
+    "key_accent": "#905090",
+    "highlight": "#705090",
+    "foreground": "#303050"
+  },
+  "metrics": {
+    "avg_clip_duration_s": 33.2,
+    "avg_brightness": 0.33,
+    "avg_saturation": 0.484,
+    "avg_contrast": 0.446,
+    "interframe_motion_score": 0.229
+  },
+  "recurring_patterns": [
+    "Immediate 0-2s visual hook with strong focal subject",
+    "Vertical 9:16 framing keeping subject clear of bottom/right Shorts UI",
+    "Character rig archetype: voxel_pixel",
+    "Lighting profile: Crisp specular studio key, warm industrial accents, clean soft shadows"
+  ],
+  "manual_overrides": {}
+}

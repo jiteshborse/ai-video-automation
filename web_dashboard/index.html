@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Shorts Studio — Automation Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="aurora-bg" aria-hidden="true">
+    <span class="aurora-orb orb-1"></span>
+    <span class="aurora-orb orb-2"></span>
+    <span class="aurora-grid"></span>
+  </div>
+  <div class="shell">
+    <!-- Top Studio Control Card -->
+    <section class="card hero-card">
+      <header class="card-header">
+        <div class="brand-wrap">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="18" r="15" stroke="url(#studioGrad)" stroke-width="2.2" stroke-dasharray="6 4"/>
+              <polygon points="15,12 25,18 15,24" fill="url(#studioGrad)"/>
+              <defs>
+                <linearGradient id="studioGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#22D3EE"/>
+                  <stop offset="1" stop-color="#A855F7"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">AI Shorts Studio</h1>
+            <p class="subtitle" id="scheduleSubtitle">Asia/Kolkata • Daily 09:00 Produce • 14:30 YouTube</p>
+          </div>
+        </div>
+        <div class="header-badges">
+          <span class="pill pill-muted" id="istClock">--:-- IST</span>
+          <span class="pill pill-green pill-live" id="automationBadge">ACTIVE</span>
+        </div>
+      </header>
+
+      <!-- 4-Column Aurora KPI Grid -->
+      <div class="kpi-grid">
+        <div class="kpi-item kpi-card kpi-accent-cyan">
+          <div class="kpi-value" id="kpiGenerated">0</div>
+          <div class="kpi-label">Videos generated</div>
+        </div>
+        <div class="kpi-item kpi-card kpi-accent-mint">
+          <div class="kpi-value kpi-green" id="kpiPublished">0</div>
+          <div class="kpi-label">Successfully published</div>
+        </div>
+        <div class="kpi-item kpi-card kpi-accent-amber">
+          <div class="kpi-value kpi-amber" id="kpiPending">0</div>
+          <div class="kpi-label">Pending / queued</div>
+        </div>
+        <div class="kpi-item kpi-card kpi-accent-rose">
+          <div class="kpi-value kpi-rose" id="kpiFailed">0</div>
+          <div class="kpi-label">Failed uploads</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Production Queue Status Rows -->
+      <h2 class="section-title">Production queue</h2>
+      <div class="queue-list">
+        <div class="queue-row">
+          <span>Today's video</span>
+          <span class="pill" id="todayVideoPill">--</span>
+        </div>
+        <div class="queue-row">
+          <span>YouTube upload</span>
+          <span class="pill" id="todayYoutubePill">--</span>
+        </div>
+        <div class="queue-row">
+          <span>Instagram Reel</span>
+          <span class="pill" id="todayInstagramPill">--</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Dashboard Controls (Mode A vs Mode B Switcher) -->
+      <div class="controls-header">
+        <div class="mode-switcher">
+          <h2 class="section-title">Production Mode</h2>
+          <div class="tab-bar">
+            <button class="mode-btn active" id="btnModeA" data-mode="ai_shorts">Mode A: AI Shorts</button>
+            <button class="mode-btn" id="btnModeB" data-mode="cinematic_3d">Mode B: Cinematic 3D</button>
+          </div>
+        </div>
+        <div class="control-selectors" id="modeASelectors">
+          <input type="text" id="topicInput" class="select-input topic-input" placeholder="Optional topic (blank = auto)" />
+          <select id="categorySelect" class="select-input">
+            <option value="">Auto Category</option>
+            <option value="Strange History">Strange History</option>
+            <option value="Science Explained">Science Explained</option>
+            <option value="Mysteries">Mysteries</option>
+            <option value="Business Stories">Business Stories</option>
+            <option value="Survival Scenarios">Survival Scenarios</option>
+          </select>
+          <select id="styleSelect" class="select-input">
+            <option value="">Auto Style</option>
+            <option value="Tall Tale 3D">Tall Tale 3D</option>
+            <option value="Deep Dive 3D">Deep Dive 3D</option>
+            <option value="Night File 3D">Night File 3D</option>
+            <option value="GeoGlobe Map 3D">GeoGlobe Map 3D</option>
+            <option value="ZackD X-Ray 3D">ZackD X-Ray 3D</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="controls-row" id="modeAButtons">
+        <button class="ctrl-btn ctrl-primary" id="btnGenerate">Create &amp; render video</button>
+        <button class="ctrl-btn" id="btnPreview">Preview video</button>
+        <button class="ctrl-btn" id="btnRenderSelected">Render selected</button>
+      </div>
+
+      <div id="modeBPanel" class="hidden">
+        <div class="control-selectors cinematic-inputs">
+          <input type="text" id="cinIdeaInput" class="select-input topic-input" style="min-width:260px;flex:1" placeholder="Enter video idea (e.g. Why sailors poured oil on stormy waves)" />
+          <select id="cinChannelSelect" class="select-input" title="Reference Channel Style Bible">
+            <option value="Zelva">Style: Zelva (Stylized 3D)</option>
+            <option value="Ricks Clips">Style: Ricks Clips (Stickman 3D)</option>
+            <option value="Zack D. Films">Style: Zack D. Films (X-Ray 3D)</option>
+            <option value="pixelate past">Style: pixelate past (Voxel 3D)</option>
+            <option value="Engineered Within">Style: Engineered Within (Mechanical 3D)</option>
+          </select>
+          <select id="cinDurationSelect" class="select-input" title="Target Video Duration">
+            <option value="12">12s Quick Demo</option>
+            <option value="18">18s Snappy Short</option>
+            <option value="26" selected>26s Standard Short</option>
+            <option value="35">35s Deep Story</option>
+          </select>
+        </div>
+        <div class="controls-row" style="margin-top:10px">
+          <button class="ctrl-btn ctrl-primary" id="btnCinPlan">Plan Script, Characters &amp; Scenes</button>
+          <button class="ctrl-btn" id="btnCinPreview">Preview 3D Animation</button>
+          <button class="ctrl-btn" id="btnCinApprove">Approve Selected</button>
+          <button class="ctrl-btn" id="btnCinRegen">Regenerate Scenes</button>
+          <button class="ctrl-btn" id="btnCinFinal">Render Final 3D MP4</button>
+          <button class="ctrl-btn" id="btnCinAnalyze">Refresh Ref Styles</button>
+        </div>
+      </div>
+
+      <div class="controls-row" id="sharedControlsRow" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);align-items:center">
+        <select id="privacySelect" class="select-input" title="YouTube Upload Privacy">
+          <option value="public">YT: Public</option>
+          <option value="unlisted">YT: Unlisted</option>
+          <option value="private">YT: Private</option>
+        </select>
+        <button class="ctrl-btn ctrl-upload" id="btnUploadYoutube">Upload on YouTube</button>
+        <button class="ctrl-btn" id="btnPauseResume">Enable daily automation</button>
+        <button class="ctrl-btn" id="btnScrollHistory">Publishing history</button>
+      </div>
+
+      <div class="job-banner hidden" id="jobBanner"></div>
+    </section>
+
+    <!-- Daily & Monthly Production Statistics -->
+    <section class="card stats-card">
+      <div class="stats-grid">
+        <div class="stats-panel">
+          <div class="panel-head">
+            <h2 class="section-title">Daily &amp; monthly statistics</h2>
+            <span class="muted-small" id="monthlySummaryLabel">Today: 0 • This month: 0</span>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-title">Daily output (last 14 days IST)</div>
+            <div class="bar-chart" id="dailyChart"></div>
+          </div>
+          <div class="monthly-pills" id="monthlyPills"></div>
+        </div>
+
+        <div class="stats-panel">
+          <div class="panel-head">
+            <h2 class="section-title">Category mix</h2>
+            <span class="muted-small">Content deduplication active</span>
+          </div>
+          <div class="category-bars" id="categoryBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Production Inspector -->
+    <section class="card inspector-card">
+      <div class="panel-head">
+        <div>
+          <h2 class="section-title" id="inspectorTitle">Latest Production</h2>
+          <p class="muted-small" id="inspectorMeta">Select any production from Concept History below</p>
+        </div>
+        <span class="pill pill-muted" id="inspectorDuration">-- s</span>
+      </div>
+
+      <div class="inspector-grid">
+        <div class="media-col">
+          <div class="media-tabs">
+            <button class="mini-tab active" data-media="video">Video MP4</button>
+            <button class="mini-tab" data-media="thumb">Thumbnail</button>
+            <button class="mini-tab" data-media="sheet">Storyboard Sheet</button>
+          </div>
+          <div class="media-stage" id="mediaStage">
+            <video id="videoPlayer" controls playsinline class="media-frame hidden"></video>
+            <img id="thumbPreview" alt="Thumbnail" class="media-frame hidden" />
+            <div id="mediaEmpty" class="media-empty">No rendered media yet for this item.</div>
+          </div>
+        </div>
+
+        <div class="details-col">
+          <div class="meta-kv-grid">
+            <div class="kv-box">
+              <span class="kv-label">Production status</span>
+              <span class="kv-val" id="detProdStatus">--</span>
+            </div>
+            <div class="kv-box">
+              <span class="kv-label">Publishing date &amp; time</span>
+              <span class="kv-val" id="detPubTime">--</span>
+            </div>
+            <div class="kv-box">
+              <span class="kv-label">YouTube URL</span>
+              <span class="kv-val" id="detYoutubeUrl">--</span>
+            </div>
+            <div class="kv-box">
+              <span class="kv-label">Visual style &amp; duration</span>
+              <span class="kv-val" id="detStyleDur">--</span>
+            </div>
+          </div>
+
+          <div class="error-box hidden" id="detErrorBox">
+            <strong>Upload / Validation Error:</strong>
+            <span id="detErrorText"></span>
+          </div>
+
+          <div class="detail-block">
+            <div class="detail-label">Narration Script (<span id="detWordCount">0</span> words)</div>
+            <p class="script-box" id="detScript">--</p>
+          </div>
+
+          <div class="detail-block">
+            <div class="detail-label">Research Sources</div>
+            <ul class="sources-list" id="detSources"></ul>
+          </div>
+
+          <div class="detail-block hidden" id="cinDetailBlock">
+            <div class="detail-label">Cinematic 3D Pipeline (Characters, Scenes &amp; QC)</div>
+            <div class="script-box" id="cinDetailContent">--</div>
+          </div>
+
+          <div class="detail-block">
+            <div class="panel-head">
+              <span class="detail-label">Instagram Manual Caption</span>
+              <div class="inline-actions">
+                <button class="mini-btn" id="btnCopyIg">Copy caption</button>
+                <button class="mini-btn" id="btnMarkIg">Mark IG posted</button>
+              </div>
+            </div>
+            <pre class="ig-box" id="detIgCaption">--</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concept History & Upload Logs -->
+    <section class="card history-card" id="historySection">
+      <div class="panel-head">
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="history">Concept History</button>
+          <button class="tab-btn" data-tab="logs">Automation &amp; Upload Logs</button>
+        </div>
+        <input type="search" id="searchInput" class="search-input" placeholder="Filter by title, category, or status..." />
+      </div>
+
+      <div id="tabHistory" class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Thumb</th>
+              <th>Concept &amp; Category</th>
+              <th>Duration</th>
+              <th>Production</th>
+              <th>Publish Date / Time</th>
+              <th>YouTube</th>
+              <th class="th-center">Instagram</th>
+              <th>Error</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+
+      <div id="tabLogs" class="logs-wrap hidden">
+        <div class="logs-list" id="logsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

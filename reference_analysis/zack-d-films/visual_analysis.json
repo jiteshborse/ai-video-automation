@@ -1,0 +1,17 @@
+{
+  "provider": "heuristic_local",
+  "frames_analyzed": 12,
+  "avg_clip_duration_s": 43.21,
+  "palette_hex": [
+    "#D0D0D0",
+    "#B0B0B0",
+    "#70B0D0",
+    "#505050",
+    "#303030"
+  ],
+  "avg_brightness": 0.497,
+  "avg_saturation": 0.294,
+  "avg_contrast": 0.438,
+  "interframe_motion_score": 0.256,
+  "lighting_mood": "balanced_cinematic_contrast"
+}

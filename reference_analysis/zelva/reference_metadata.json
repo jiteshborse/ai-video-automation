@@ -1,0 +1,35 @@
+[
+  {
+    "file_name": "videoplayback (1).mp4",
+    "file_path": "D:\\reference clips\\Zelva\\videoplayback (1).mp4",
+    "size_bytes": 7635038,
+    "duration_s": 100.224,
+    "width": 360,
+    "height": 640,
+    "fps": 24.0,
+    "video_codec": "h264",
+    "audio_codec": "aac"
+  },
+  {
+    "file_name": "videoplayback (3).mp4",
+    "file_path": "D:\\reference clips\\Zelva\\videoplayback (3).mp4",
+    "size_bytes": 8082793,
+    "duration_s": 107.2,
+    "width": 360,
+    "height": 640,
+    "fps": 23.98,
+    "video_codec": "h264",
+    "audio_codec": "aac"
+  },
+  {
+    "file_name": "videoplayback.mp4",
+    "file_path": "D:\\reference clips\\Zelva\\videoplayback.mp4",
+    "size_bytes": 6589731,
+    "duration_s": 85.44,
+    "width": 360,
+    "height": 640,
+    "fps": 23.98,
+    "video_codec": "h264",
+    "audio_codec": "aac"
+  }
+]
