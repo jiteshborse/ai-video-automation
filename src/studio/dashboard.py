@@ -1178,6 +1178,16 @@ def make_handler(controller: DashboardController):
     return DashboardHandler
 
 
+class _QuietHTTPServer(ThreadingHTTPServer):
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        import sys
+
+        _, exc, _ = sys.exc_info()
+        if isinstance(exc, (BrokenPipeError, ConnectionAbortedError, ConnectionResetError)):
+            return
+        super().handle_error(request, client_address)
+
+
 def create_dashboard_server(
     host: str = "127.0.0.1",
     port: int = 8765,
@@ -1185,7 +1195,7 @@ def create_dashboard_server(
     output_dir: Path | None = None,
 ) -> tuple[ThreadingHTTPServer, DashboardController]:
     controller = DashboardController(db_path=db_path, output_dir=output_dir)
-    server = ThreadingHTTPServer((host, port), make_handler(controller))
+    server = _QuietHTTPServer((host, port), make_handler(controller))
     return server, controller
 
 
