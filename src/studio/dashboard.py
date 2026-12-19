@@ -29,7 +29,14 @@ from studio.history import HistoryStore, compute_fingerprint, get_ist_tz, now_is
 from studio.logger import get_automation_logger, redact_secrets
 from studio.models import MetadataBundle, validate_production_json
 from studio.publishers.instagram import export_instagram_manual_bundle
-from studio.publishers.youtube import TransientUploadError, is_online, publish_youtube_short
+from studio.publishers.youtube import (
+    TransientUploadError,
+    YouTubeReauthRequiredError,
+    authorize_youtube_client,
+    get_youtube_auth_status,
+    is_online,
+    publish_youtube_short,
+)
 from studio.video import render_video, verify_production_completeness
 
 IST_TZ = get_ist_tz()
@@ -281,7 +288,7 @@ def build_overview(store: HistoryStore, output_dir: Path | None = None, job_stat
     total_generated = len(productions)
     successfully_published = sum(1 for p in productions if p["youtube_status"] == "published")
     failed_uploads = sum(
-        1 for p in productions if p["youtube_status"] in ("failed", "skipped_incomplete", "duplicate_blocked")
+        1 for p in productions if p["youtube_status"] in ("failed", "reauth_required", "skipped_incomplete", "duplicate_blocked")
     )
     pending_approval = sum(
         1
@@ -310,6 +317,7 @@ def build_overview(store: HistoryStore, output_dir: Path | None = None, job_stat
             "retry_wait": "Retry Wait",
             "dry_run_ready": "Dry-Run Ready",
             "manual_ready": "Manual Upload",
+            "reauth_required": "Re-auth YouTube",
             "failed": "Failed",
             "skipped_incomplete": "Incomplete",
         }
@@ -376,6 +384,7 @@ def build_overview(store: HistoryStore, output_dir: Path | None = None, job_stat
             "pause_reason": pause_reason,
             "active_job": job_state or {"running": False},
         },
+        "youtube_auth": get_youtube_auth_status(),
         "kpis": {
             "videos_generated": total_generated,
             "successfully_published": successfully_published,
@@ -745,6 +754,10 @@ class DashboardController:
             )
             log.info("Manual dashboard YouTube upload complete: %s -> %s", upload_cid, res.get("youtube_url", ""))
             return 200, {"concept_id": upload_cid, **res}
+        except YouTubeReauthRequiredError as exc:
+            msg = redact_secrets(str(exc))
+            self.store.mark_youtube_failed(upload_cid, msg, status="reauth_required")
+            return 401, {"status": "reauth_required", "reauth_required": True, "error": msg}
         except TransientUploadError as exc:
             msg = redact_secrets(str(exc))
             self.store.mark_youtube_retry(upload_cid, msg, next_retry_at=now_ist_iso())
@@ -753,6 +766,50 @@ class DashboardController:
             msg = redact_secrets(str(exc))
             self.store.mark_youtube_failed(upload_cid, msg)
             return 500, {"status": "failed", "error": msg}
+
+    def start_background_reauth_youtube(self) -> tuple[bool, dict]:
+        with self._lock:
+            if self._job_state["running"]:
+                return False, {"error": f"Job already running: {self._job_state['type']}"}
+            self._job_state = {
+                "running": True,
+                "type": "youtube_reauth",
+                "message": "Complete Google OAuth consent in the browser window that opens...",
+                "started_at": now_ist_iso(),
+                "finished_at": "",
+                "last_error": "",
+                "last_concept_id": "",
+            }
+
+        def _worker() -> None:
+            log = get_automation_logger()
+            try:
+                authorize_youtube_client(interactive=True)
+                self.store.log_event("system", "youtube", "reauth_success", "YouTube OAuth token re-authorized cleanly")
+                with self._lock:
+                    self._job_state.update(
+                        {
+                            "running": False,
+                            "message": "YouTube OAuth token refreshed! You can upload selected shorts now.",
+                            "finished_at": now_ist_iso(),
+                        }
+                    )
+            except Exception as exc:
+                msg = redact_secrets(str(exc))
+                log.exception("Dashboard YouTube re-auth failed: %s", exc)
+                self.store.log_event("system", "youtube", "reauth_error", msg)
+                with self._lock:
+                    self._job_state.update(
+                        {
+                            "running": False,
+                            "message": "YouTube re-auth failed",
+                            "finished_at": now_ist_iso(),
+                            "last_error": msg,
+                        }
+                    )
+
+        threading.Thread(target=_worker, daemon=True).start()
+        return True, {"status": "started", "job": self._job_state}
 
     def mark_instagram_posted(self, concept_id: str, posted: bool = True) -> dict:
         new_ig = "posted_manual" if posted else "manual_ready"
@@ -1054,6 +1111,9 @@ def make_handler(controller: DashboardController):
                         privacy=str(body.get("privacy", "public")),
                     )
                     self._send_json(payload, status=code)
+                elif path == "/api/actions/auth-youtube":
+                    ok, payload = controller.start_background_reauth_youtube()
+                    self._send_json(payload, status=200 if ok else 409)
                 elif path == "/api/actions/publish-now":
                     confirm = bool(body.get("confirm_publish", False))
                     res = run_publish_queue(

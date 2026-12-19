@@ -20,6 +20,45 @@ class TransientUploadError(RuntimeError):
     """Raised on temporary network, offline, or 5xx/rate-limit API failures."""
 
 
+class YouTubeReauthRequiredError(RuntimeError):
+    """Raised when OAuth refresh_token is expired, revoked (invalid_grant), or missing."""
+
+
+def _is_permanent_oauth_error(exc: Exception) -> bool:
+    name = exc.__class__.__name__.lower()
+    msg = str(exc).lower()
+    return (
+        "invalid_grant" in msg
+        or "expired or revoked" in msg
+        or "unauthorized_client" in msg
+        or "deleted_client" in msg
+        or "invalid_client" in msg
+        or ("refresherror" in name and ("invalid" in msg or "revoked" in msg or "expired" in msg))
+    )
+
+
+def get_youtube_auth_status() -> dict[str, Any]:
+    """Return non-secret OAuth file presence & refresh readiness."""
+    secrets_p, token_p = _resolve_credential_paths()
+    secrets_ok = secrets_p.exists() or bool(os.getenv("YOUTUBE_CLIENT_SECRETS_JSON", "").strip())
+    token_ok = token_p.exists() or bool(os.getenv("YOUTUBE_TOKEN_JSON", "").strip())
+    has_refresh = False
+    try:
+        if token_p.exists():
+            data = json.loads(token_p.read_text(encoding="utf-8"))
+            has_refresh = bool(data.get("refresh_token"))
+        elif os.getenv("YOUTUBE_TOKEN_JSON", "").strip():
+            data = json.loads(os.getenv("YOUTUBE_TOKEN_JSON", ""))
+            has_refresh = bool(data.get("refresh_token"))
+    except Exception:
+        has_refresh = False
+    return {
+        "secrets_present": secrets_ok,
+        "token_present": token_ok,
+        "has_refresh_token": has_refresh,
+    }
+
+
 def is_online(host: str = "www.googleapis.com", port: int = 443, timeout: float = 3.0) -> bool:
     """Lightweight TCP connectivity check before attempting YouTube API calls."""
     try:
@@ -125,20 +164,31 @@ def authorize_youtube_client(
             try:
                 creds.refresh(Request())
             except Exception as exc:
-                raise TransientUploadError(f"OAuth token refresh failed temporarily: {exc}") from exc
-        elif interactive:
-            env_secrets_json = os.getenv("YOUTUBE_CLIENT_SECRETS_JSON", "").strip()
-            if secrets_p.exists():
-                flow = InstalledAppFlow.from_client_secrets_file(str(secrets_p), scopes)
-            elif env_secrets_json:
-                flow = InstalledAppFlow.from_client_secrets_config(json.loads(env_secrets_json), scopes)
+                if _is_permanent_oauth_error(exc):
+                    if interactive:
+                        creds = None
+                    else:
+                        raise YouTubeReauthRequiredError(
+                            "YouTube OAuth token expired or was revoked (unverified Google Cloud 'Testing' apps expire refresh tokens after 7 days). "
+                            "Click 'Re-auth YouTube' in the dashboard or run `.venv\\Scripts\\python.exe -m studio.cli auth-youtube` (and publish OAuth Consent Screen to Production in Google Cloud Console to prevent 7-day expiry)."
+                        ) from exc
+                else:
+                    raise TransientUploadError(f"OAuth token refresh failed temporarily: {exc}") from exc
+
+        if not creds or not creds.valid:
+            if interactive:
+                env_secrets_json = os.getenv("YOUTUBE_CLIENT_SECRETS_JSON", "").strip()
+                if secrets_p.exists():
+                    flow = InstalledAppFlow.from_client_secrets_file(str(secrets_p), scopes)
+                elif env_secrets_json:
+                    flow = InstalledAppFlow.from_client_secrets_config(json.loads(env_secrets_json), scopes)
+                else:
+                    raise FileNotFoundError(f"YouTube OAuth client secrets file missing at {secrets_p}.")
+                creds = flow.run_local_server(port=0, access_type="offline", prompt="consent")
             else:
-                raise FileNotFoundError(f"YouTube OAuth client secrets file missing at {secrets_p}.")
-            creds = flow.run_local_server(port=0)
-        else:
-            raise RuntimeError(
-                f"No valid OAuth token at {token_p}. Run interactive auth once (`studio.cli auth-youtube`)."
-            )
+                raise YouTubeReauthRequiredError(
+                    f"No valid OAuth token at {token_p}. Click 'Re-auth YouTube' in the dashboard or run `.venv\\Scripts\\python.exe -m studio.cli auth-youtube`."
+                )
         _save_refreshed_token(token_p, creds.to_json())
 
     return build("youtube", "v3", credentials=creds, cache_discovery=False)

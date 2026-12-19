@@ -91,3 +91,40 @@ def test_readonly_secret_token_refresh_fallback(tmp_path: Path, monkeypatch):
     assert saved is not None
     assert saved == tmp_path / "creds" / "youtube_token.json"
     assert "refreshed_ok" in saved.read_text(encoding="utf-8")
+
+
+def test_expired_invalid_grant_raises_reauth_error(tmp_path: Path, monkeypatch):
+    import json
+    from dataclasses import replace
+    import pytest
+    from studio.publishers import youtube as yt_mod
+
+    monkeypatch.setattr(yt_mod, "CONFIG", replace(yt_mod.CONFIG, credentials_dir=tmp_path / "creds"))
+    sec = tmp_path / "creds" / "youtube_client_secrets.json"
+    tok = tmp_path / "creds" / "youtube_token.json"
+    sec.parent.mkdir(parents=True, exist_ok=True)
+    sec.write_text('{"installed":{"client_id":"id","client_secret":"sec"}}', encoding="utf-8")
+    tok.write_text(
+        json.dumps(
+            {
+                "token": "dead",
+                "refresh_token": "dead_ref",
+                "token_uri": "https://oauth2.googleapis.com/token",
+                "client_id": "id",
+                "client_secret": "sec",
+                "scopes": ["https://www.googleapis.com/auth/youtube.upload"],
+                "expiry": "2020-01-01T00:00:00Z",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    from google.auth.exceptions import RefreshError
+    from google.oauth2.credentials import Credentials
+
+    def bad_refresh(self, request):
+        raise RefreshError("invalid_grant: Token has been expired or revoked.")
+
+    monkeypatch.setattr(Credentials, "refresh", bad_refresh)
+    with pytest.raises(yt_mod.YouTubeReauthRequiredError, match="expired or was revoked"):
+        yt_mod.authorize_youtube_client(client_secrets_path=sec, token_path=tok, interactive=False)

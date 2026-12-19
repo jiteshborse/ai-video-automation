@@ -16,7 +16,12 @@ from studio.history import HistoryStore, get_ist_tz, now_ist_iso
 from studio.logger import get_automation_logger
 from studio.models import validate_production_json
 from studio.publishers.instagram import export_instagram_manual_bundle
-from studio.publishers.youtube import TransientUploadError, is_online, publish_youtube_short
+from studio.publishers.youtube import (
+    TransientUploadError,
+    YouTubeReauthRequiredError,
+    is_online,
+    publish_youtube_short,
+)
 from studio.video import render_video, verify_production_completeness
 from studio.voiceover import generate_voiceover
 
@@ -244,6 +249,11 @@ def run_publish_queue(
                 res.get("youtube_url", ""),
             )
             results.append({"concept_id": cid, **res})
+        except YouTubeReauthRequiredError as exc:
+            msg = str(exc)
+            log.error("YouTube re-authorization required for %s: %s", cid, msg)
+            db.mark_youtube_failed(cid, msg, status="reauth_required")
+            results.append({"concept_id": cid, "status": "reauth_required", "error": msg})
         except TransientUploadError as exc:
             attempts_next = int(job["attempts"]) + 1
             if attempts_next >= int(job["max_attempts"]):

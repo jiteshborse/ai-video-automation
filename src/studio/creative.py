@@ -9,6 +9,7 @@ import re
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 from typing import Any
 
 import requests
@@ -258,7 +259,7 @@ def _synthesize_researched_blueprint(
             raise RuntimeError(f"Could not find live Wikipedia research for '{topic_hint}'")
         clean_title = topic_hint.strip().title()
         slug = re.sub(r"[^a-z0-9]+", "-", topic_hint.lower()).strip("-")[:42] or f"topic-{uuid.uuid4().hex[:6]}"
-        wiki_guess = quote_title = "_".join(clean_title.split())
+        quote_title = quote("_".join(clean_title.split()), safe="")
         src = ResearchSource(
             title=clean_title,
             url=f"https://en.wikipedia.org/wiki/{quote_title}",
@@ -318,13 +319,19 @@ def _synthesize_researched_blueprint(
     # Keep total word count strictly inside 58-70 words
     if len(" ".join(lines).split()) < 58 and len(sentences) > 2:
         lines[3] = _trim_to_word_budget(sentences[2], 12) + " " + lines[3]
-    while len(" ".join(lines).split()) < 58:
+    for _ in range(12):
+        if len(" ".join(lines).split()) >= 58:
+            break
         lines[4] = lines[4].rstrip(".") + " right before your eyes."
         if len(" ".join(lines).split()) < 58:
             lines[0] = lines[0].rstrip(".") + " today."
-    while len(" ".join(lines).split()) > 70:
-        lines[1] = _trim_to_word_budget(lines[1], max(6, len(lines[1].split()) - 2))
-        lines[2] = _trim_to_word_budget(lines[2], max(6, len(lines[2].split()) - 2))
+    for _ in range(12):
+        if len(" ".join(lines).split()) <= 70:
+            break
+        lines[1] = _trim_to_word_budget(lines[1], max(5, len(lines[1].split()) - 2))
+        lines[2] = _trim_to_word_budget(lines[2], max(5, len(lines[2].split()) - 2))
+        if len(" ".join(lines).split()) > 70:
+            lines[3] = _trim_to_word_budget(lines[3], max(5, len(lines[3].split()) - 2))
 
     beats = [
         ("hook", lines[0], "pulse_orbit", short_name, category.upper(), 0, 100, "%", "zoom_in", "crossfade", "riser",
@@ -350,7 +357,7 @@ def _synthesize_researched_blueprint(
         "music_instructions": music_inst,
         "palette": pal_name,
         "voice": voice,
-        "tags": [w for w in re.findall(r"[a-z]+", src.title.lower()) if len(w) > 3][:4] + ["facts", "shorts"],
+        "tags": list(dict.fromkeys([w for w in re.findall(r"[a-z]+", src.title.lower()) if len(w) > 3][:4] + ["facts", "shorts", "explained"])),
         "beats": beats,
     }
     return bp, [src], notes

@@ -252,7 +252,7 @@ def mix_audio_track(
     )
 
     cues = plan_sfx_cues(scenes, timing_payload=timing_payload)
-    inputs = ["-i", str(vo_wav), "-i", str(music_file)]
+    inputs = ["-i", str(vo_wav), "-stream_loop", "-1", "-i", str(music_file)]
     fade_out_st = max(0.0, duration_s - 1.5)
 
     # Split VO so sidechaincompress ducks music dynamically whenever narrator speaks

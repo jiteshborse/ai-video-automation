@@ -15,8 +15,8 @@ def test_unique_concepts_and_history_dedup(tmp_path: Path):
     slugs = set()
     fps = set()
 
-    # Generate across all 10 curated blueprints + 1 dynamic Wikipedia/fallback synthesis
-    for i in range(11):
+    # Generate across all 16 curated blueprints + 1 dynamic Wikipedia/fallback synthesis
+    for i in range(17):
         c = generate_daily_concept(
             history=db,
             output_root=tmp_path / "out",
@@ -38,7 +38,7 @@ def test_unique_concepts_and_history_dedup(tmp_path: Path):
         assert len(c.metadata.instagram_caption) > 20
         assert (Path(c.dated_folder) / "concept_package.json").exists()
 
-    assert len(db.list_recent(limit=20)) == 11
+    assert len(db.list_recent(limit=25)) == 17
 
     is_dup, reason = db.check_duplicate(
         "gps-einstein-relativity",

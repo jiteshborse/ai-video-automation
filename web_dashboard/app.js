@@ -13,7 +13,7 @@
     if (l.includes("published") || l.includes("rendered") || l.includes("posted") || l.includes("active")) {
       return "pill pill-green";
     }
-    if (l.includes("fail") || l.includes("error") || l.includes("incomplete") || l.includes("pause")) {
+    if (l.includes("fail") || l.includes("error") || l.includes("incomplete") || l.includes("pause") || l.includes("reauth") || l.includes("revoked")) {
       return "pill pill-red";
     }
     if (l.includes("scheduled") || l.includes("queued") || l.includes("pending") || l.includes("retry") || l.includes("ready")) {
@@ -551,6 +551,8 @@
       });
       if (ok && data.youtube_url) {
         showNotice(`Uploaded to YouTube: ${data.youtube_url}`);
+      } else if (data.reauth_required || data.status === "reauth_required") {
+        showNotice(`YouTube token expired/revoked — click "Re-auth YouTube" button to authorize cleanly, then retry upload.`);
       } else {
         showNotice(`YouTube upload status: ${data.error || data.status || "failed"}`);
       }
@@ -558,6 +560,19 @@
       await refresh(false);
     }
   });
+
+  if ($("btnReauthYoutube")) {
+    $("btnReauthYoutube").addEventListener("click", async () => {
+      delete $("jobBanner").dataset.pinned;
+      const { ok, data } = await postJson("/api/actions/auth-youtube", {});
+      if (ok) {
+        showNotice("Opening Google OAuth authorization in your browser — approve access to refresh youtube_token.json.");
+      } else {
+        showNotice(`Re-auth error: ${data.error || "busy"}`);
+      }
+      await refresh(false);
+    });
+  }
 
   if ($("btnPublishNow")) {
     $("btnPublishNow").addEventListener("click", async () => {
