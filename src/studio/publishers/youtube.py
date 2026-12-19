@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import socket
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -45,14 +46,50 @@ def _validate_short_video(mp4_path: Path) -> dict:
     return {"width": w, "height": h, "duration_s": dur}
 
 
+def _resolve_one_path(env_key: str, filename: str, prefer_writable: bool = False) -> Path:
+    writable_default = CONFIG.credentials_dir / filename
+    render_secret = Path("/etc/secrets") / filename
+    raw_env = os.getenv(env_key, "").strip()
+    env_path = Path(raw_env) if raw_env else None
+    if env_path and not env_path.is_absolute():
+        env_path = CONFIG.root_dir / env_path
+
+    candidates: list[Path] = []
+    if prefer_writable:
+        candidates.append(writable_default)
+    if env_path is not None:
+        candidates.append(env_path)
+    if not prefer_writable:
+        candidates.append(writable_default)
+    candidates.append(render_secret)
+
+    for cand in candidates:
+        if cand.exists():
+            return cand
+    return env_path or writable_default
+
+
 def _resolve_credential_paths() -> tuple[Path, Path]:
-    secrets = Path(os.getenv("YOUTUBE_CLIENT_SECRETS_PATH", str(CONFIG.credentials_dir / "youtube_client_secrets.json")))
-    token = Path(os.getenv("YOUTUBE_TOKEN_PATH", str(CONFIG.credentials_dir / "youtube_token.json")))
-    if not secrets.is_absolute():
-        secrets = CONFIG.root_dir / secrets
-    if not token.is_absolute():
-        token = CONFIG.root_dir / token
+    secrets = _resolve_one_path("YOUTUBE_CLIENT_SECRETS_PATH", "youtube_client_secrets.json", prefer_writable=False)
+    token = _resolve_one_path("YOUTUBE_TOKEN_PATH", "youtube_token.json", prefer_writable=True)
     return secrets, token
+
+
+def _save_refreshed_token(token_p: Path, token_json: str) -> Path | None:
+    """Persist refreshed OAuth JSON, falling back if token_p is read-only (e.g. /etc/secrets on Render)."""
+    targets = [
+        token_p,
+        CONFIG.credentials_dir / "youtube_token.json",
+        Path(tempfile.gettempdir()) / "youtube_token.json",
+    ]
+    for tgt in targets:
+        try:
+            tgt.parent.mkdir(parents=True, exist_ok=True)
+            tgt.write_text(token_json, encoding="utf-8")
+            return tgt
+        except OSError:
+            continue
+    return None
 
 
 def authorize_youtube_client(
@@ -70,16 +107,18 @@ def authorize_youtube_client(
     secrets_p = client_secrets_path or def_secrets
     token_p = token_path or def_token
 
-    if not secrets_p.exists():
-        raise FileNotFoundError(
-            f"YouTube OAuth client secrets file missing at {secrets_p}. "
-            "Place your Google Cloud OAuth Desktop JSON there or configure YOUTUBE_CLIENT_SECRETS_PATH in .env."
-        )
-
     scopes = ["https://www.googleapis.com/auth/youtube.upload"]
     creds = None
+    env_token_json = os.getenv("YOUTUBE_TOKEN_JSON", "").strip()
     if token_p.exists():
         creds = Credentials.from_authorized_user_file(str(token_p), scopes)
+    elif env_token_json:
+        creds = Credentials.from_authorized_user_info(json.loads(env_token_json), scopes)
+    elif not secrets_p.exists() and not os.getenv("YOUTUBE_CLIENT_SECRETS_JSON", "").strip():
+        raise FileNotFoundError(
+            f"YouTube OAuth client secrets file missing at {secrets_p}. "
+            "Place your Google Cloud OAuth Desktop JSON there, upload it to Render Secret Files (/etc/secrets/youtube_client_secrets.json), or configure YOUTUBE_CLIENT_SECRETS_PATH."
+        )
 
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
@@ -88,14 +127,19 @@ def authorize_youtube_client(
             except Exception as exc:
                 raise TransientUploadError(f"OAuth token refresh failed temporarily: {exc}") from exc
         elif interactive:
-            flow = InstalledAppFlow.from_client_secrets_file(str(secrets_p), scopes)
+            env_secrets_json = os.getenv("YOUTUBE_CLIENT_SECRETS_JSON", "").strip()
+            if secrets_p.exists():
+                flow = InstalledAppFlow.from_client_secrets_file(str(secrets_p), scopes)
+            elif env_secrets_json:
+                flow = InstalledAppFlow.from_client_secrets_config(json.loads(env_secrets_json), scopes)
+            else:
+                raise FileNotFoundError(f"YouTube OAuth client secrets file missing at {secrets_p}.")
             creds = flow.run_local_server(port=0)
         else:
             raise RuntimeError(
                 f"No valid OAuth token at {token_p}. Run interactive auth once (`studio.cli auth-youtube`)."
             )
-        token_p.parent.mkdir(parents=True, exist_ok=True)
-        token_p.write_text(creds.to_json(), encoding="utf-8")
+        _save_refreshed_token(token_p, creds.to_json())
 
     return build("youtube", "v3", credentials=creds, cache_discovery=False)
 

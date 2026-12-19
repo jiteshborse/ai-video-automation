@@ -68,3 +68,26 @@ def test_dry_run_publishers(tmp_path: Path):
     assert ig_plan["mode"] == "manual_only"
     assert ig_plan["video_specs"]["width"] == 1080
     assert ig_plan["video_specs"]["height"] == 1920
+
+
+def test_readonly_secret_token_refresh_fallback(tmp_path: Path, monkeypatch):
+    from dataclasses import replace
+    from studio.publishers import youtube as yt_mod
+
+    monkeypatch.setattr(yt_mod, "CONFIG", replace(yt_mod.CONFIG, credentials_dir=tmp_path / "creds"))
+    ro_path = tmp_path / "readonly_mount" / "youtube_token.json"
+    ro_path.parent.mkdir(parents=True, exist_ok=True)
+    ro_path.write_text("{}", encoding="utf-8")
+
+    orig_write_text = Path.write_text
+
+    def fake_write_text(self: Path, data: str, *args, **kwargs):
+        if self == ro_path:
+            raise OSError("Read-only file system (/etc/secrets)")
+        return orig_write_text(self, data, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", fake_write_text)
+    saved = yt_mod._save_refreshed_token(ro_path, '{"token":"refreshed_ok"}')
+    assert saved is not None
+    assert saved == tmp_path / "creds" / "youtube_token.json"
+    assert "refreshed_ok" in saved.read_text(encoding="utf-8")

@@ -123,14 +123,17 @@ Add these environment variables:
 - *(Only if you attached a Persistent Disk mounted at `/var/data`)*:
   - `STUDIO_STORAGE_ROOT` = `/var/data`
 
-### Step 4: Upload YouTube OAuth Credentials as Render Secret Files (Optional)
-If you want to click **Upload on YouTube** from the deployed Render dashboard:
-1. In Render → **Environment** → **Secret Files**, add:
-   - Filename: `/var/data/credentials/youtube_client_secrets.json` (or `/app/credentials/youtube_client_secrets.json` if no disk) → paste your local `youtube_client_secrets.json`.
-   - Filename: `/var/data/credentials/youtube_token.json` (or `/app/credentials/youtube_token.json`) → paste your authorized `youtube_token.json`.
-2. Add env vars pointing to those exact paths:
-   - `YOUTUBE_CLIENT_SECRETS_PATH` = `/var/data/credentials/youtube_client_secrets.json`
-   - `YOUTUBE_TOKEN_PATH` = `/var/data/credentials/youtube_token.json`
+### Step 4: Upload YouTube OAuth Credentials as Render Secret Files
+Render Secret Files are automatically mounted read-only at `/etc/secrets/<filename>`, and `src/studio/publishers/youtube.py` auto-discovers `/etc/secrets/` and safely writes refreshed access tokens to writable storage (`CONFIG.credentials_dir` / temp) so refreshes never fail on read-only mounts:
+1. On your Windows PC, open these two files (keep them private, never push to Git):
+   - `D:\AI-Shorts-Studio\credentials\youtube_client_secrets.json`
+   - `D:\AI-Shorts-Studio\credentials\youtube_token.json`
+2. In Render → **Environment** → **Secret Files**, click **Add Secret File** twice:
+   - **Filename:** `youtube_client_secrets.json` → paste contents of `D:\AI-Shorts-Studio\credentials\youtube_client_secrets.json`
+   - **Filename:** `youtube_token.json` → paste contents of `D:\AI-Shorts-Studio\credentials\youtube_token.json`
+3. *(Optional)* Explicit environment variables if you prefer explicit paths (auto-detected even if omitted):
+   - `YOUTUBE_CLIENT_SECRETS_PATH` = `/etc/secrets/youtube_client_secrets.json`
+   - `YOUTUBE_TOKEN_PATH` = `/etc/secrets/youtube_token.json`
 
 ### Step 5: Deploy & Verify
 1. Click **Create Web Service** (first Docker build takes ~5–8 minutes because it installs FFmpeg, Three.js, Python dependencies, and Playwright Chromium).
